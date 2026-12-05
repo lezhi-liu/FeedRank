@@ -27,8 +27,9 @@ Last updated 2026-12-05. Plan: [design doc v0.2](FeedRank%20Short-Video%20Feed%2
 
 ## Next
 
-1. Put the project under git, push to GitHub and confirm the first CI run (the workflow has only been verified locally, job by job).
-2. Then Slice 2 (design §8.4): `POST /v1/events`, outbox, Kafka, consumers, impression ids in committed pages.
+Repo: [github.com/lezhi-liu/FeedRank](https://github.com/lezhi-liu/FeedRank) (public, `main`); CI green since the first push (2026-12-05).
+
+1. Slice 2 (design §8.4): `POST /v1/events`, outbox, Kafka, consumers, impression ids in committed pages.
 
 ## Open questions carried forward
 

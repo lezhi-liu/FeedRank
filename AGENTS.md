@@ -83,7 +83,7 @@ Python deps: add to `requirements.txt` and pin in `requirements.lock.txt` (insta
 
 ## Environment notes
 
-- Not a git repository yet. Never commit raw data, `data/artifacts/`, `.venv/`, `feed-api/target/` or credentials (see `.gitignore`). The local DB credentials `feedrank/feedrank` are dev-only defaults.
+- Git repo, public on GitHub at `lezhi-liu/FeedRank` (`main`); CI runs on every push. Never commit raw data, `data/artifacts/`, `.venv/`, `feed-api/target/` or credentials (see `.gitignore`). The local DB credentials `feedrank/feedrank` are dev-only defaults.
 - The shell is zsh: an unquoted `$VAR` holding a command is **not** word-split. Use a shell function instead.
 - A feed-api may be running on :8080, either the compose container `feedrank-feed-api` (rebuild with `docker compose up -d --wait --build`) or an older `./mvnw` process. Check with `lsof -iTCP:8080 -sTCP:LISTEN` / `docker compose ps` before assuming the code there is current. Don't kill processes you didn't start; use another port (`FEEDRANK_API_PORT=8081`) for verification.
 - Other unrelated Docker containers run on this machine (one has its own Redis); only touch `feedrank-postgres`, `feedrank-redis`, `feedrank-feed-api` and the `feedrank-smoke-*` containers of `ci/compose_smoke.sh`. Never run `docker compose down -v` on the main project without being asked: it deletes the imported data.

@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Python env
         run: uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -r requirements.lock.txt
       - name: Start PostgreSQL (compose service, port 5434)
@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Python env
         run: uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -r requirements.lock.txt
       - name: Compose stack end to end on the fixture

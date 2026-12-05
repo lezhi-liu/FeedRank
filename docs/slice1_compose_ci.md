@@ -77,7 +77,7 @@ It runs an **isolated** copy of the stack: `docker compose -p feedrank-smoke -f 
 | Imports before or after API start | after: feed-api creates the schema | Flyway owns the schema; the importers already refuse to run without the tables |
 | Smoke isolation | separate compose project + override file | `container_name`s are fixed in the main file (docs and habits rely on `feedrank-postgres`); renaming would recreate the user's containers |
 | Base images | Temurin 21.0.13.1 noble, pinned | reproducible builds; same JDK major as the project |
-| CI runner / actions | `ubuntu-24.04`; `actions/checkout@v5`, `actions/setup-java@v5`, `astral-sh/setup-uv@v6` | Docker is preinstalled (Testcontainers, compose); uv matches the README setup |
+| CI runner / actions | `ubuntu-24.04`; `actions/checkout@v5`, `actions/setup-java@v5`, `astral-sh/setup-uv@v7` | Docker is preinstalled (Testcontainers, compose); uv matches the README setup |
 | Raw-data test in CI | skips with a reason | the raw data is not distributable in the repo; the fixture covers the same code paths |
 
 ## 7. Verification (2026-12-05, local macOS, Docker Compose v5.0.1)
@@ -92,10 +92,13 @@ It runs an **isolated** copy of the stack: `docker compose -p feedrank-smoke -f 
   - With the existing volume (7,583 videos, 6,727 popular entries), page 1 was `3310, 2303, 6921, 1868, 4636`, the same as part 3's record, and the page 2 retry was identical.
   - After `docker compose down` and `up`, the counts and the active version were unchanged.
   - Demo user 2 was created for this check, and its token was later rotated.
-- **Not verified:** the workflow has not run on GitHub, because the project is not yet a git repository with a remote. It was checked as YAML and by running each job's commands locally; actionlint was not run.
+- **GitHub Actions** ([lezhi-liu/FeedRank](https://github.com/lezhi-liu/FeedRank), first run [47503424514](https://github.com/lezhi-liu/FeedRank/actions/runs/47503424514), all 3 jobs green):
+  - `java`: 111 tests, 0 skipped; the surefire check passed.
+  - `python`: 52 passed, 1 skipped (the raw-data test, as expected).
+  - `compose-smoke`: all four steps passed.
+  - The run warned that `setup-uv@v6` targets Node.js 20, so it was bumped to `@v7` (Node.js 24).
 
 ## 8. Follow-ups
 
-- Push to GitHub and confirm the first CI run (the action versions and the runner's Docker).
 - Optional: publish the feed-api image from CI (e.g. GHCR) when there is a deploy target (Slice 4).
 - A health endpoint (Actuator) with the monitoring work; then switch the compose healthcheck to it.
