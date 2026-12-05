@@ -7,7 +7,7 @@ FeedRank is the backend for a TikTok-style short-video feed recommender. It is a
 1. `docs/STATUS.md`: what is done, standing decisions, the next item. **Resume from here.**
 2. `docs/FeedRank Short-Video Feed Recommender · Design Doc v0.2.md`: architecture, APIs, tables, slice plan. It is the source of truth for direction.
 3. The slice records for the area you touch: `docs/data_audit.md` (generated; do not hand-edit §1–7), `docs/slice1_video_api.md`, `docs/slice1_popular_feed.md`, `docs/slice1_session_paging.md`, `docs/slice1_compose_ci.md`.
-4. `README.md`: the exact commands to set up, run, import and test.
+4. `README.md` (quick start, tests) and `docs/operations.md` (full setup, real-data import, queries, config, reset): the exact commands.
 
 If the code and a doc disagree, trust the code, then fix the doc. If a request conflicts with the design doc's direction (stack, scope, data rules), ask before acting. Decide routine details yourself and record them (see "Recording work").
 
