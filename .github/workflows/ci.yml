@@ -1,0 +1,61 @@
+# Build and test FeedRank on every push and pull request.
+# - java:   ./mvnw test (Testcontainers PostgreSQL + Redis on the runner's Docker); no skipped tests allowed.
+# - python: pytest against the compose PostgreSQL; FEEDRANK_REQUIRE_DB=1 turns "DB unreachable" into failures.
+# - compose-smoke: builds the feed-api image and runs the stack end to end on the synthetic fixture.
+# None of the jobs needs the KuaiRand raw data (it is not in the repo); tests that read it skip with a reason.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Test (Testcontainers)
+        working-directory: feed-api
+        run: ./mvnw -B -ntp test
+      - name: Check that tests ran and none were skipped
+        if: always()
+        run: python3 ci/check_surefire.py feed-api/target/surefire-reports
+
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Python env
+        run: uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -r requirements.lock.txt
+      - name: Start PostgreSQL (compose service, port 5434)
+        run: docker compose up -d --wait postgres
+      - name: pytest
+        env:
+          FEEDRANK_REQUIRE_DB: "1"
+        run: .venv/bin/python -I -m pytest offline/tests -rs
+
+  compose-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Python env
+        run: uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -r requirements.lock.txt
+      - name: Compose stack end to end on the fixture
+        run: bash ci/compose_smoke.sh

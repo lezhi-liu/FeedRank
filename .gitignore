@@ -1,0 +1,21 @@
+# Raw data and archives (never commit)
+data/raw/
+*.tar.gz
+*.zip
+
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+.DS_Store
+
+# Java / Maven
+feed-api/target/
+*.class
+.idea/
+*.iml
+
+# Generated offline artifacts (rebuild with offline/build_popular.py)
+data/artifacts/

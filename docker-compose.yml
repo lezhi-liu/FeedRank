@@ -1,0 +1,66 @@
+# Local FeedRank stack: PostgreSQL (durable source of truth), Redis (feed sessions) and feed-api.
+#   docker compose up -d --wait                   # all three (feed-api image built on first run)
+#   docker compose up -d --wait postgres redis    # infra only, e.g. when running feed-api with ./mvnw
+# The feedrank-pgdata volume survives `down`/`up` and image rebuilds; only `down -v` deletes it.
+services:
+  postgres:
+    image: postgres:17.6
+    container_name: feedrank-postgres
+    environment:
+      POSTGRES_DB: feedrank
+      POSTGRES_USER: feedrank
+      POSTGRES_PASSWORD: feedrank
+    ports:
+      - "5434:5432"   # 5432/5433 are commonly taken by other local Postgres instances
+    volumes:
+      - feedrank-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedrank -d feedrank"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4.10-alpine
+    container_name: feedrank-redis
+    # Session state only (sess:/seen: keys with TTL). Not persisted: losing it ends open sessions (410),
+    # which design doc §2/§6 accepts. No RDB/AOF so a restart starts empty and predictable.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6380:6379"   # 6379 is left for other local Redis instances
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  feed-api:
+    build: ./feed-api
+    image: feedrank-feed-api:local
+    container_name: feedrank-feed-api
+    environment:
+      # Service names and container ports inside the compose network (not the host ports 5434/6380).
+      FEEDRANK_DB_URL: jdbc:postgresql://postgres:5432/feedrank
+      FEEDRANK_DB_USER: feedrank
+      FEEDRANK_DB_PASSWORD: feedrank
+      FEEDRANK_REDIS_HOST: redis
+      FEEDRANK_REDIS_PORT: "6379"
+      FEEDRANK_SESSION_TTL: ${FEEDRANK_SESSION_TTL:-30m}
+    ports:
+      - "${FEEDRANK_API_PORT:-8080}:8080"   # FEEDRANK_API_PORT=8081 if 8080 is taken on the host
+    depends_on:
+      postgres:
+        condition: service_healthy   # Flyway migrates on startup, so the DB must accept connections
+      redis:
+        condition: service_healthy   # not strictly needed (feed-api degrades without Redis), but gives a clean start
+    healthcheck:
+      # No health endpoint yet (monitoring is a later slice). An unauthenticated /v1/feed answering 401
+      # shows the app is up and serving through its filters; it touches neither PostgreSQL nor Redis.
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/v1/feed | grep -qx 401"]
+      interval: 3s
+      timeout: 3s
+      start_period: 60s
+      retries: 20
+
+volumes:
+  feedrank-pgdata:

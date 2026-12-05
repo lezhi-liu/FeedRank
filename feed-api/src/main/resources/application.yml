@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: feed-api
+  datasource:
+    url: ${FEEDRANK_DB_URL:jdbc:postgresql://localhost:5434/feedrank}
+    username: ${FEEDRANK_DB_USER:feedrank}
+    password: ${FEEDRANK_DB_PASSWORD:feedrank}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema; Hibernate only checks the entity matches it
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${FEEDRANK_REDIS_HOST:localhost}
+      port: ${FEEDRANK_REDIS_PORT:6380}
+      # Fail fast: a feed request must not hang on Redis. On failure, new sessions degrade, cursors get 410.
+      connect-timeout: 500ms
+      timeout: 500ms
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+server:
+  port: ${FEEDRANK_API_PORT:8080}
+
+feedrank:
+  session:
+    ttl: ${FEEDRANK_SESSION_TTL:30m}   # sliding: every page fetched or retried renews it

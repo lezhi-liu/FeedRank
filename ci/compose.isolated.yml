@@ -1,0 +1,16 @@
+# Override used by ci/compose_smoke.sh (with `-p feedrank-smoke`): a separate copy of the stack with its own
+# container names, host ports and volume, so the smoke test never touches the developer's feedrank-* containers
+# or the feedrank_feedrank-pgdata volume. `!override` replaces the base port list instead of appending to it.
+services:
+  postgres:
+    container_name: feedrank-smoke-postgres
+    ports: !override
+      - "15434:5432"
+  redis:
+    container_name: feedrank-smoke-redis
+    ports: !override
+      - "16380:6379"
+  feed-api:
+    container_name: feedrank-smoke-feed-api
+    ports: !override
+      - "18080:8080"

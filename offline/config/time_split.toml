@@ -1,0 +1,17 @@
+# Global time split for FeedRank offline artifacts.
+#
+# T0 is the start of the "future": artifacts may only use log rows with time_ms < T0, and the
+# replayer / evaluation use rows at or after T0. Compare on time_ms, never on `date` or on the
+# log file name (the log_standard_4_22_to_5_08 file has 188 rows before this T0; see
+# docs/data_audit.md §9.1).
+#
+# STATUS: development baseline, NOT the final evaluation split. Chosen because
+#   - standard logs before it cover 2022-04-09 .. 04-21 (13 days, 1,141,300 rows), and
+#   - the random-exposure log starts 2022-04-22 10:42 (UTC+8), so all of it lies after T0
+#     and stays usable as an unbiased evaluation set.
+# Revisit when the Slice 3 train/validation/test split is designed. Changing it produces new
+# artifact versions; it never rewrites existing ones.
+
+[t0]
+value = 2022-04-22T00:00:00+08:00
+status = "dev-baseline"
